@@ -72,6 +72,26 @@ final class RestClientTests: XCTestCase {
         XCTAssertEqual(responseModel, model)
     }
 
+    func test_requestWithBodyAndResponse_preservesMethod() async throws {
+        let _: TestModel = try await client.post(body: model)
+        XCTAssertEqual(session.lastRequest?.httpMethod, "POST")
+    }
+
+    func test_requestWithoutBodyWithResponse_preservesMethod() async throws {
+        let _: TestModel = try await client.delete()
+        XCTAssertEqual(session.lastRequest?.httpMethod, "DELETE")
+    }
+
+    func test_requestWithBodyWithoutResponse_preservesMethod() async throws {
+        try await client.put(body: model)
+        XCTAssertEqual(session.lastRequest?.httpMethod, "PUT")
+    }
+
+    func test_requestWithoutBodyOrResponse_preservesMethod() async throws {
+        try await client.head()
+        XCTAssertEqual(session.lastRequest?.httpMethod, "HEAD")
+    }
+
     func test_url() async throws {
         let path = "path"
         let query = [URLQueryItem(name: "foo", value: "bar")]
@@ -213,8 +233,10 @@ actor TestClient: RestClient {
 class TestURLSession: URLSessionProtocol {
     var data: Data!
     var response: URLResponse!
+    var lastRequest: URLRequest?
 
     func data(for request: URLRequest) async throws -> (Data, URLResponse) {
+        lastRequest = request
         return (data, response)
     }
 }
