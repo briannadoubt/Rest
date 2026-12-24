@@ -280,7 +280,8 @@ extension RestClient {
     ///   - timeout: The `timeoutInterval`set on the `URLRequest`
     /// - Returns: The decoded `Response` type.
     public func request<Body: Encodable, Response: Decodable>(method: String, path: String? = nil, query: [URLQueryItem]? = nil, headers: [String: String]? = nil, body: Body, cachePolicy: URLRequest.CachePolicy = .useProtocolCachePolicy, timeout: TimeInterval = 60.0, encoder: JSONEncoder = JSONEncoder()) async throws -> Response {
-        let request = try urlRequest(url: url(path: path, query: query), headers: headers, body: body, timeout: timeout, cachePolicy: cachePolicy, encoder: encoder)
+        var request = try urlRequest(url: url(path: path, query: query), headers: headers, body: body, timeout: timeout, cachePolicy: cachePolicy, encoder: encoder)
+        request.httpMethod = method
         let (data, httpResponse) = try await response(from: request)
         try validate(data: data, httpResponse: httpResponse)
         return try decode(data)
@@ -298,12 +299,13 @@ extension RestClient {
     ///   - timeout: The `timeoutInterval`set on the `URLRequest`.
     /// - Returns: The decoded `Response` type.
     public func request<Response: Decodable>(method: String, path: String? = nil, query: [URLQueryItem]? = nil, headers: [String: String]? = nil, cachePolicy: URLRequest.CachePolicy = .useProtocolCachePolicy, timeout: TimeInterval = 60.0) async throws -> Response {
-        let request = try urlRequest(
+        var request = try urlRequest(
             url: url(path: path, query: query),
             headers: headers,
             timeout: timeout,
             cachePolicy: cachePolicy
         )
+        request.httpMethod = method
         let (data, httpResponse) = try await response(from: request)
         try validate(data: data, httpResponse: httpResponse)
         return try decode(data)
@@ -331,7 +333,7 @@ extension RestClient {
         encoder: JSONEncoder = JSONEncoder(),
         decoder: JSONDecoder = JSONDecoder()
     ) async throws {
-        let request = try urlRequest(
+        var request = try urlRequest(
             url: url(path: path, query: query),
             headers: headers,
             body: body,
@@ -339,6 +341,7 @@ extension RestClient {
             cachePolicy: cachePolicy,
             encoder: encoder
         )
+        request.httpMethod = method
         let (data, httpResponse) = try await response(from: request)
         try validate(data: data, httpResponse: httpResponse)
     }
@@ -362,12 +365,13 @@ extension RestClient {
         cachePolicy: URLRequest.CachePolicy = .useProtocolCachePolicy,
         timeout: TimeInterval = 60.0
     ) async throws {
-        let request = try urlRequest(
+        var request = try urlRequest(
             url: url(path: path, query: query),
             headers: headers,
             timeout: timeout,
             cachePolicy: cachePolicy
         )
+        request.httpMethod = method
         let (_, httpResponse) = try await response(from: request)
         try validate(httpResponse: httpResponse)
     }
